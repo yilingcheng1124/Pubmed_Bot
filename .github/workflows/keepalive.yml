@@ -1,0 +1,28 @@
+# 每月 1 日更新一次日期檔，避免 GitHub 因專案 60 天沒有更新而關閉每日排程。
+# 不影響搜尋主題、期刊篩選或寄信內容。
+name: Monthly Keepalive
+
+on:
+  schedule:
+    # 每月 1 日 11:17（台灣時間）
+    - cron: '17 3 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Update date file
+        run: |
+          TZ=Asia/Taipei date '+%Y-%m-%d %H:%M:%S' > .github/last_active.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/last_active.txt
+          git commit -m "Monthly keepalive"
+          git push
